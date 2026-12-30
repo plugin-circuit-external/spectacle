@@ -3,6 +3,7 @@ description = "Spectral analyzer with several resolutions at once, zoom and read
 authors = ["Jean Pierre Cimalando"]
 license = "ISC"
 homepage = "https://github.com/jpcima/spectacle"
+check_click = [20, 20] # "Setup": the controls are in its window
 
 [upstream]
 repository = "https://github.com/jpcima/spectacle"
