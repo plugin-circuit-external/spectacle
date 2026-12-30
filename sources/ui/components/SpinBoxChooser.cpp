@@ -4,8 +4,8 @@
 #include "plugin/ColorPalette.h"
 #include "Window.hpp"
 
-SpinBoxChooser::SpinBoxChooser(Widget *group, const ColorPalette &palette)
-    : NanoWidget(group),
+SpinBoxChooser::SpinBoxChooser(NanoSubWidget *group, const ColorPalette &palette)
+    : NanoSubWidget(group),
       fPalette(palette)
 {
     updateLayout();
@@ -123,7 +123,7 @@ void SpinBoxChooser::onResize(const ResizeEvent &ev)
 
 bool SpinBoxChooser::onMouse(const MouseEvent &ev)
 {
-    if (ev.press && ev.button == 1) {
+    if (ev.press && ev.button == kMouseButtonLeft) {
         if (fBoundsLeftButton.contains(ev.pos.getX(), ev.pos.getY())) {
             setValueIndex(fValueIndex - 1);
             return true;

@@ -10,6 +10,7 @@
  * think this stuff is worth it, you can buy me a beer in return. */
 
 #include "spline.h"
+#include <algorithm>
 #include <cstdio>
 #include <cassert>
 

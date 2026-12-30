@@ -6,9 +6,9 @@
 #include <functional>
 class ColorPalette;
 
-class SpinBoxChooser : public NanoWidget {
+class SpinBoxChooser : public NanoSubWidget {
 public:
-    SpinBoxChooser(Widget *group, const ColorPalette &palette);
+    SpinBoxChooser(NanoSubWidget *group, const ColorPalette &palette);
     void clearChoices();
     void addChoice(int32_t value, const char *text);
 

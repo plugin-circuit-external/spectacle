@@ -4,8 +4,8 @@
 #include "plugin/ColorPalette.h"
 #include "Window.hpp"
 
-MainToolBar::MainToolBar(Widget *group, ColorPalette &palette)
-    : NanoWidget(group),
+MainToolBar::MainToolBar(NanoTopLevelWidget *group, ColorPalette &palette)
+    : NanoSubWidget(group),
       fPalette(palette)
 {
 }
@@ -96,7 +96,7 @@ void MainToolBar::onResize(const ResizeEvent &ev)
 
 bool MainToolBar::onMouse(const MouseEvent &ev)
 {
-    if (ev.press && ev.button == 1) {
+    if (ev.press && ev.button == kMouseButtonLeft) {
         for (size_t i = 0, n = fLayout.size(); i < n; ++i) {
             const Item &item = fLayout[i];
             const RectF rect = fItemRects[i];

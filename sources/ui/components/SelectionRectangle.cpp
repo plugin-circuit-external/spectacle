@@ -2,8 +2,8 @@
 #include "plugin/ColorPalette.h"
 #include "Window.hpp"
 
-SelectionRectangle::SelectionRectangle(Widget *group, ColorPalette &palette)
-    : NanoWidget(group),
+SelectionRectangle::SelectionRectangle(NanoTopLevelWidget *group, ColorPalette &palette)
+    : NanoSubWidget(group),
       fPalette(palette)
 {
 }

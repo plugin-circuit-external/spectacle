@@ -28,9 +28,11 @@
 #include "DistrhoPlugin.hpp"
 #include "dsp/SpectralAnalyzer.h"
 #include <SpinMutex.h>
+#if DISTRHO_PLUGIN_WANT_DIRECT_ACCESS
 #include <RTSemaphore.h>
-#include <atomic>
 #include <thread>
+#endif
+#include <atomic>
 #include <mutex>
 #include <memory>
 
@@ -42,7 +44,18 @@ public:
     // -------------------------------------------------------------------
 
     // Called by editor to indicate visibility status
+#if DISTRHO_PLUGIN_WANT_DIRECT_ACCESS
     void setEditorIsVisible(bool editorVisible) { fEditorVisible = editorVisible; }
+#else
+    // Called on the main thread again and again while a page is open, does the worker thread's work too.
+    // Nothing tells when the page closes: 2 seconds later the analysis stops.
+    void setEditorIsVisible()
+    {
+        if (fMustConfigure.exchange(false))
+            configureAnalyzers();
+        fEditorFrames = (int32_t)(2 * fSampleRate);
+    }
+#endif
 
 protected:
     // -------------------------------------------------------------------
@@ -116,13 +129,18 @@ protected:
     // -------------------------------------------------------------------
 
 private:
+#if DISTRHO_PLUGIN_WANT_DIRECT_ACCESS
     void runThread();
+#endif
+    void requestConfiguration();
+    void configureAnalyzers();
 
     // -------------------------------------------------------------------
 
 public:
     SpinMutex fSendMutex;
     uint32_t fSendSize = 0;
+    uint32_t fSendCount = 0;
     std::vector<float> fSendFrequencies;
     std::vector<float> fSendMagnitudes;
 
@@ -141,13 +159,21 @@ private:
     const std::unique_ptr<float[]> fParameters;
     const std::unique_ptr<ParameterRanges[]> fParameterRanges;
 
+#if DISTRHO_PLUGIN_WANT_DIRECT_ACCESS
     std::thread fThread;
     RTSemaphore fThreadSem;
     volatile bool fThreadQuit = false;
+#else
+    std::atomic<bool> fMustConfigure { true };
+#endif
 
     bool fComputationIsActive = false;
     bool fComputationStarts = false;
+#if DISTRHO_PLUGIN_WANT_DIRECT_ACCESS
     volatile bool fEditorVisible = false; // written by editor
+#else
+    std::atomic<int32_t> fEditorFrames { 0 };
+#endif
 
     DISTRHO_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(PluginSpectralAnalyzer)
 };

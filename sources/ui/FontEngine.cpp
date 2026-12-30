@@ -16,7 +16,7 @@ void FontEngine::draw(const char *text, const Font &font, double x, double y)
     const char *name = font.name.empty() ? "default" : font.name.c_str();
     int id = lazyFont(name);
 
-    if (id == -1)
+    if (id == -1 || !*text)
         return;
 
     ColorRGBA8 color = (font.colorRef == -1) ? font.color : fColorPalette[font.colorRef];
@@ -42,7 +42,7 @@ void FontEngine::drawInBox(const char *text, const Font &font, const RectF &box,
     const char *name = font.name.empty() ? "default" : font.name.c_str();
     int id = lazyFont(name);
 
-    if (id == -1)
+    if (id == -1 || !*text)
         return;
 
     ColorRGBA8 color = (font.colorRef == -1) ? font.color : fColorPalette[font.colorRef];

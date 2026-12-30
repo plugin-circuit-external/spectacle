@@ -2,8 +2,8 @@
 #include "plugin/ColorPalette.h"
 #include "Window.hpp"
 
-FloatingWindow::FloatingWindow(Widget *group, ColorPalette &palette)
-    : NanoWidget(group),
+FloatingWindow::FloatingWindow(NanoTopLevelWidget *group, ColorPalette &palette)
+    : NanoSubWidget(group),
       fPalette(palette)
 {
 }
@@ -19,7 +19,7 @@ void FloatingWindow::repositionWithinLimits()
     setAbsolutePos(restrictWithinLimits(getAbsolutePos()));
 }
 
-void FloatingWindow::moveAlong(Widget *w)
+void FloatingWindow::moveAlong(SubWidget *w)
 {
     DISTRHO_SAFE_ASSERT_RETURN(w != nullptr, );
 
@@ -29,7 +29,7 @@ void FloatingWindow::moveAlong(Widget *w)
 void FloatingWindow::setAllVisible(bool visible)
 {
     setVisible(visible);
-    for (Widget *w : fMoveAlong)
+    for (SubWidget *w : fMoveAlong)
         w->setVisible(visible);
 }
 
@@ -51,7 +51,7 @@ void FloatingWindow::onPositionChanged(const PositionChangedEvent &ev)
     int dX = ev.pos.getX() - ev.oldPos.getX();
     int dY = ev.pos.getY() - ev.oldPos.getY();
 
-    for (Widget *w : fMoveAlong) {
+    for (SubWidget *w : fMoveAlong) {
         DGL::Point<int> p = w->getAbsolutePos();
         p.setX(p.getX() + dX);
         p.setY(p.getY() + dY);
@@ -61,7 +61,11 @@ void FloatingWindow::onPositionChanged(const PositionChangedEvent &ev)
 
 bool FloatingWindow::onMouse(const MouseEvent &ev)
 {
-    if (ev.press && ev.button == 1) {
+    // the controls first, they lie above
+    if (NanoSubWidget::onMouse(ev))
+        return true;
+
+    if (ev.press && ev.button == kMouseButtonLeft) {
         const int w = getWidth();
         const int h = getHeight();
         const int evX = ev.pos.getX();
@@ -75,7 +79,7 @@ bool FloatingWindow::onMouse(const MouseEvent &ev)
             return true;
         }
     }
-    else if (!ev.press && ev.button == 1) {
+    else if (!ev.press && ev.button == kMouseButtonLeft) {
         if (fIsDragging) {
             fIsDragging = false;
             return true;
@@ -87,6 +91,9 @@ bool FloatingWindow::onMouse(const MouseEvent &ev)
 
 bool FloatingWindow::onMotion(const MotionEvent &ev)
 {
+    if (NanoSubWidget::onMotion(ev))
+        return true;
+
     if (fIsDragging) {
         DGL::Point<int> orig = fDragMouseOrigin;
         int curx = ev.pos.getX() + getAbsoluteX();

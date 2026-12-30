@@ -1,6 +1,7 @@
 #include "SpectrumView.h"
 #include "ui/FontEngine.h"
 #include "plugin/ColorPalette.h"
+#include "dsp/AnalyzerDefs.h"
 #include "Color.hpp"
 #include "Window.hpp"
 #include <algorithm>
@@ -21,8 +22,8 @@ static double ftom(double f)
 }
 
 ///
-SpectrumView::SpectrumView(Widget *parent, const ColorPalette &palette)
-    : NanoWidget(parent),
+SpectrumView::SpectrumView(NanoTopLevelWidget *parent, const ColorPalette &palette)
+    : NanoSubWidget(parent),
       fColorPalette(palette)
 {
 }
@@ -47,6 +48,8 @@ void SpectrumView::toggleFreeze()
 double SpectrumView::evalMagnitudeOnDisplay(uint32_t channel, double frequency) const
 {
     const Memory &mem = getDisplayMemory();
+    if (mem.size < 4) // no sound yet
+        return kStftFloorMagnitudeInDB;
     DISTRHO_SAFE_ASSERT_RETURN(channel < mem.numChannels, 0.0);
     const Spline &spline = mem.getSpline(channel);
     return spline.interpolate(frequency);
@@ -55,8 +58,11 @@ double SpectrumView::evalMagnitudeOnDisplay(uint32_t channel, double frequency) 
 SpectrumView::Peak SpectrumView::findNearbyPeakOnDisplay(uint32_t channel, double frequency)
 {
     SpectrumView::Peak pk = {};
+    pk.magnitude = kStftFloorMagnitudeInDB;
 
     const Memory &mem = getDisplayMemory();
+    if (mem.size < 4) // no sound yet
+        return pk;
     DISTRHO_SAFE_ASSERT_RETURN(channel < mem.numChannels, pk);
 
     const uint32_t size = mem.size;
@@ -194,8 +200,10 @@ void SpectrumView::onNanoDisplay()
     const uint32_t size = mem.size;
     const uint32_t numChannels = mem.numChannels;
 
-    if (size < 4) // need more elements for interpolation
+    if (size < 4) { // need more elements for interpolation
+        restore();
         return;
+    }
 
     ///
     std::vector<PointF> points;

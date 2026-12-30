@@ -6,9 +6,9 @@
 #include <memory>
 class ColorPalette;
 
-class SpectrumView : public NanoWidget {
+class SpectrumView : public NanoSubWidget {
 public:
-    SpectrumView(Widget *parent, const ColorPalette &palette);
+    SpectrumView(NanoTopLevelWidget *parent, const ColorPalette &palette);
 
     void setData(const float *frequencies, const float *magnitudes, uint32_t size, uint32_t numChannels);
     void toggleFreeze();

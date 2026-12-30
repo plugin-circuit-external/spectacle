@@ -49,20 +49,25 @@ PluginSpectralAnalyzer::PluginSpectralAnalyzer()
         fParameterRanges[i] = p.ranges;
     }
 
-    constexpr uint32_t specMaxSize = kStftMaxSize / 2 + 1;
+    // the largest is MultirateSTFT's with all its rates
+    constexpr uint32_t specMaxSize = kStftMaxSize / 2 + (kNumAlgorithms - 1) * kStftMaxSize / 4;
     fSendFrequencies.resize(kNumChannels * specMaxSize);
     fSendMagnitudes.resize(kNumChannels * specMaxSize);
 
     sampleRateChanged(getSampleRate());
 
+#if DISTRHO_PLUGIN_WANT_DIRECT_ACCESS
     fThread = std::thread([this]() { runThread(); });
+#endif
 }
 
 PluginSpectralAnalyzer::~PluginSpectralAnalyzer()
 {
+#if DISTRHO_PLUGIN_WANT_DIRECT_ACCESS
     fThreadQuit = true;
     fThreadSem.post();
     fThread.join();
+#endif
 }
 
 // -----------------------------------------------------------------------
@@ -94,7 +99,7 @@ void PluginSpectralAnalyzer::initProgramName(uint32_t index, String &programName
 void PluginSpectralAnalyzer::sampleRateChanged(double newSampleRate)
 {
     fSampleRate = newSampleRate;
-    fThreadSem.post();
+    requestConfiguration();
 }
 
 /**
@@ -119,7 +124,7 @@ void PluginSpectralAnalyzer::setParameterValue(uint32_t index, float value)
     case kPidFftSize:
     case kPidStepSize:
     case kPidAlgorithm:
-        fThreadSem.post();
+        requestConfiguration();
         break;
     case kPidAttackTime:
     case kPidReleaseTime:
@@ -154,14 +159,20 @@ void PluginSpectralAnalyzer::activate()
     }
 #endif
 
-    fThreadSem.post();
+    requestConfiguration();
 }
 
 void PluginSpectralAnalyzer::run(const float **inputs, float **outputs, uint32_t frames)
 {
     WebCore::DenormalDisabler dd;
 
+#if DISTRHO_PLUGIN_WANT_DIRECT_ACCESS
     bool computationShouldBeActive = fEditorVisible;
+#else
+    bool computationShouldBeActive = fEditorFrames > 0;
+    if (computationShouldBeActive)
+        fEditorFrames -= (int32_t)frames;
+#endif
 
     if (fComputationIsActive != computationShouldBeActive) {
         fComputationIsActive = computationShouldBeActive;
@@ -214,6 +225,7 @@ void PluginSpectralAnalyzer::run(const float **inputs, float **outputs, uint32_t
                         &fSendMagnitudes[c * numBins], mags[c],
                         numBins * sizeof(float));
                 }
+                ++fSendCount;
             }
         }
     }
@@ -226,6 +238,16 @@ void PluginSpectralAnalyzer::run(const float **inputs, float **outputs, uint32_t
 
 // -----------------------------------------------------------------------
 
+void PluginSpectralAnalyzer::requestConfiguration()
+{
+#if DISTRHO_PLUGIN_WANT_DIRECT_ACCESS
+    fThreadSem.post();
+#else
+    fMustConfigure = true;
+#endif
+}
+
+#if DISTRHO_PLUGIN_WANT_DIRECT_ACCESS
 void PluginSpectralAnalyzer::runThread()
 {
     for (;;) {
@@ -234,47 +256,53 @@ void PluginSpectralAnalyzer::runThread()
         if (fThreadQuit)
             break;
 
-        std::lock_guard<SpinMutex> lock(fStftMutex);
+        configureAnalyzers();
+    }
+}
+#endif
 
-        Configuration config;
-        config.sampleRate = fSampleRate;
-        config.windowSize = 1u << (uint32_t)fParameters[kPidFftSize];
-        config.stepSize = 1u << (uint32_t)fParameters[kPidStepSize];
-        config.attackTime = fParameters[kPidAttackTime];
-        config.releaseTime = fParameters[kPidReleaseTime];
+void PluginSpectralAnalyzer::configureAnalyzers()
+{
+    std::lock_guard<SpinMutex> lock(fStftMutex);
 
-        for (uint32_t c = 0; c < kNumChannels; ++c) {
-            BasicAnalyzer *stft;
-            switch ((Algorithm)fParameters[kPidAlgorithm]) {
-            case kAlgoStft: default:
-                stft = new STFT;
-                break;
-            case kAlgoMultirateStftX2:
-                stft = new MultirateSTFT<2>;
-                break;
-            case kAlgoMultirateStftX3:
-                stft = new MultirateSTFT<3>;
-                break;
-            case kAlgoMultirateStftX4:
-                stft = new MultirateSTFT<4>;
-                break;
-            case kAlgoMultirateStftX5:
-                stft = new MultirateSTFT<5>;
-                break;
-            case kAlgoMultirateStftX6:
-                stft = new MultirateSTFT<6>;
-                break;
-            case kAlgoMultirateStftX7:
-                stft = new MultirateSTFT<7>;
-                break;
-            case kAlgoMultirateStftX8:
-                stft = new MultirateSTFT<8>;
-                break;
-            }
-            fStft[c].reset(stft);
-            stft->configure(config);
-            stft->clear();
+    Configuration config;
+    config.sampleRate = fSampleRate;
+    config.windowSize = 1u << (uint32_t)fParameters[kPidFftSize];
+    config.stepSize = 1u << (uint32_t)fParameters[kPidStepSize];
+    config.attackTime = fParameters[kPidAttackTime];
+    config.releaseTime = fParameters[kPidReleaseTime];
+
+    for (uint32_t c = 0; c < kNumChannels; ++c) {
+        BasicAnalyzer *stft;
+        switch ((Algorithm)fParameters[kPidAlgorithm]) {
+        case kAlgoStft: default:
+            stft = new STFT;
+            break;
+        case kAlgoMultirateStftX2:
+            stft = new MultirateSTFT<2>;
+            break;
+        case kAlgoMultirateStftX3:
+            stft = new MultirateSTFT<3>;
+            break;
+        case kAlgoMultirateStftX4:
+            stft = new MultirateSTFT<4>;
+            break;
+        case kAlgoMultirateStftX5:
+            stft = new MultirateSTFT<5>;
+            break;
+        case kAlgoMultirateStftX6:
+            stft = new MultirateSTFT<6>;
+            break;
+        case kAlgoMultirateStftX7:
+            stft = new MultirateSTFT<7>;
+            break;
+        case kAlgoMultirateStftX8:
+            stft = new MultirateSTFT<8>;
+            break;
         }
+        fStft[c].reset(stft);
+        stft->configure(config);
+        stft->clear();
     }
 }
 

@@ -6,8 +6,8 @@
 #include "plugin/ColorPalette.h"
 
 ///
-Slider::Slider(Widget *group, const ColorPalette &palette)
-    : NanoWidget(group),
+Slider::Slider(NanoSubWidget *group, const ColorPalette &palette)
+    : NanoSubWidget(group),
       fPalette(palette)
 {
 }
@@ -45,9 +45,9 @@ void Slider::setNumSteps(unsigned numSteps)
 bool Slider::onMouse(const MouseEvent &event)
 {
     DGL::Size<uint> wsize = getSize();
-    DGL::Point<int> mpos = event.pos;
+    DGL::Point<int> mpos(event.pos.getX(), event.pos.getY());
 
-    if (!fIsDragging && event.press && event.button == 1) {
+    if (!fIsDragging && event.press && event.button == kMouseButtonLeft) {
         bool insideX = mpos.getX() >= 0 && (unsigned)mpos.getX() < wsize.getWidth();
         bool insideY = mpos.getY() >= 0 && (unsigned)mpos.getY() < wsize.getHeight();
 
@@ -61,7 +61,7 @@ bool Slider::onMouse(const MouseEvent &event)
 
         return true;
     }
-    else if (fIsDragging && !event.press && event.button == 1) {
+    else if (fIsDragging && !event.press && event.button == kMouseButtonLeft) {
         fIsDragging = false;
         return true;
     }
@@ -72,7 +72,7 @@ bool Slider::onMouse(const MouseEvent &event)
 bool Slider::onMotion(const MotionEvent &event)
 {
     DGL::Size<uint> wsize = getSize();
-    DGL::Point<int> mpos = event.pos;
+    DGL::Point<int> mpos(event.pos.getX(), event.pos.getY());
 
     if (fIsDragging) {
         double fill = mpos.getX() / (double)wsize.getWidth();
@@ -88,7 +88,7 @@ bool Slider::onMotion(const MotionEvent &event)
 bool Slider::onScroll(const ScrollEvent &event)
 {
     DGL::Size<uint> wsize = getSize();
-    DGL::Point<int> mpos = event.pos;
+    DGL::Point<int> mpos(event.pos.getX(), event.pos.getY());
 
     bool inside =
         mpos.getX() >= 0 && mpos.getY() >= 0 &&

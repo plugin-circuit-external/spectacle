@@ -1,5 +1,7 @@
 # Spectacle
 
+This fork is a modified version: it adds a WebAssembly build ([WebCLAP](https://github.com/WebCLAP)) of [Spectacle](https://github.com/jpcima/spectacle), see [wclap/NOTES.md](wclap/NOTES.md). It is not an official build. The licence is the original's, ISC.
+
 A graphical spectral analyzer
 
 ![screenshot](docs/screen.png)

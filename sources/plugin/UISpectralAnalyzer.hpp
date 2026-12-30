@@ -26,7 +26,9 @@
 
 #pragma once
 #include "DistrhoUI.hpp"
+#if DISTRHO_PLUGIN_WANT_DIRECT_ACCESS
 #include "PluginSpectralAnalyzer.hpp"
+#endif
 #include "ui/components/MainToolBar.h"
 #include "SimpleIni.h"
 #include <string>
@@ -47,7 +49,13 @@ public:
     UISpectralAnalyzer();
     ~UISpectralAnalyzer();
 
+#if DISTRHO_PLUGIN_WANT_DIRECT_ACCESS
     PluginSpectralAnalyzer *getPluginInstance();
+#else
+    // From the plugin: the frequencies of a channel's bins, the magnitudes of all channels
+    void receive(uint8_t type, const uint8_t *data, size_t size);
+    static UISpectralAnalyzer *currentUI;
+#endif
 
 protected:
     void parameterChanged(uint32_t, float value) override;
@@ -69,7 +77,10 @@ private:
 
     void setNewSelectionPositionByMouse(DGL::Point<int> pos);
 
+#if DISTRHO_PLUGIN_WANT_DIRECT_ACCESS
     void updateSpectrum();
+#endif
+    void showSpectrum();
     void updateSelectModeDisplays();
 
     template <class W, class... A>

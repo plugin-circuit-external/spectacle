@@ -1,0 +1,84 @@
+title = "Spectacle"
+description = "Spectral analyzer with several resolutions at once, zoom and readings of peaks"
+authors = ["Jean Pierre Cimalando"]
+license = "ISC"
+homepage = "https://github.com/jpcima/spectacle"
+
+[upstream]
+repository = "https://github.com/jpcima/spectacle"
+commit = "540d98ac381400bbf58084e3434cb4f300ad7232"
+changes = "Built for WebAssembly with a newer DPF and KISS FFT in place of FFTW, with the editor as a separate web module. High resolutions no longer write past the end of a buffer."
+
+# Compiled into the editor as arrays
+[[component]]
+name = "Liberation Sans"
+kind = "font"
+license = "OFL-1.1"
+url = "https://github.com/liberationfonts/liberation-fonts"
+copyright = ["Digitized data copyright (c) 2010 Google Corporation", "Copyright (c) 2012 Red Hat, Inc."]
+notice = ["resources/fonts/liberation/LICENSE"]
+
+[[component]]
+name = "Font Awesome 5 Free Solid"
+kind = "font"
+license = "OFL-1.1"
+url = "https://fontawesome.com"
+copyright = ["Copyright (c) Font Awesome"]
+paths = ["resources/fonts/fontawesome"]
+notice = ["resources/fonts/fontawesome/LICENSE.txt", "kit:licenses/fonts/OFL-1.1.txt"]
+
+# Compiled into DPF's Resources.cpp
+[[component]]
+name = "DejaVu Sans"
+kind = "font"
+license = "Bitstream-Vera AND LicenseRef-Public-Domain"
+url = "https://dejavu-fonts.github.io"
+notice = ["dpf/dgl/src/resources/LICENSE-DejaVuSans.ttf.txt"]
+
+[[component]]
+name = "Plugin and editor"
+license = "MIT"
+url = "https://github.com/jpcima/spectacle"
+copyright = ["Copyright (C) 2019 Jean Pierre Cimalando"]
+paths = ["plugins/spectacle/meta/DistrhoPluginInfo.h", "sources/plugin/PluginSpectralAnalyzer.cpp", "sources/plugin/PluginSpectralAnalyzer.hpp",
+    "sources/plugin/UISpectralAnalyzer.cpp", "sources/plugin/UISpectralAnalyzer.hpp"]
+notice = ["sources/plugin/UISpectralAnalyzer.cpp"]
+
+[[component]]
+name = "Parts of the editor"
+license = "BSL-1.0"
+url = "https://github.com/jpcima/spectacle"
+copyright = ["Copyright Jean Pierre Cimalando 2019"]
+paths = ["sources/ui/Geometry.h", "sources/ui/geometry"]
+notice = ["kit:licenses/BSL-1.0.txt"]
+
+[[component]]
+name = "HIIR"
+license = "WTFPL"
+url = "https://ldesoras.fr/prod.html"
+copyright = ["Copyright (c) Laurent de Soras"]
+paths = ["thirdparty/hiir-1.33"]
+notice = ["thirdparty/hiir-1.33/license.txt"]
+
+[[component]]
+name = "SpinMutex (sfizz)"
+license = "BSD-2-Clause AND MIT"
+url = "https://github.com/sfztools/sfizz"
+copyright = ["The authors of sfizz", "Copyright (c) 2019 Maxim Egorushkin"]
+paths = ["thirdparty/spin_mutex"]
+notice = ["thirdparty/spin_mutex/LICENSE.BSD-2-Clause", "thirdparty/spin_mutex/LICENSE.MIT"]
+
+[[component]]
+name = "Spline"
+license = "BSD-3-Clause AND Beerware"
+url = "https://github.com/FigBug/Spline"
+copyright = ["Copyright (c) 2018, Roland Rabien", "Devin Lane"]
+paths = ["thirdparty/spline"]
+notice = ["thirdparty/spline/LICENSE", "thirdparty/spline/spline/spline.cpp:1-10"]
+
+[[component]]
+name = "Faust libraries (in ARFollower.h, the generated envelope follower)"
+license = "LGPL-2.1-or-later WITH LGPL-3.0-linking-exception" # the exception allows any licence for compiled code
+url = "https://github.com/grame-cncm/faustlibraries"
+copyright = ["Copyright (C) 2003-2017 by GRAME, Centre National de Creation Musicale"]
+notice = ["wclap/faustlibraries-LICENSE.txt"]

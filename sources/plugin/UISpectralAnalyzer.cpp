@@ -40,6 +40,10 @@
 #include "util/format_string.h"
 #include "Window.hpp"
 #include "Color.hpp"
+#if !DISTRHO_PLUGIN_WANT_DIRECT_ACCESS
+#include "../../wclap/link.h"
+#include "editor.h"
+#endif
 #include <sys/stat.h>
 #include <cmath>
 
@@ -454,8 +458,13 @@ UISpectralAnalyzer::UISpectralAnalyzer()
     };
 
     uiReshape(getWidth(), getHeight());
+
+#if !DISTRHO_PLUGIN_WANT_DIRECT_ACCESS
+    currentUI = this;
+#endif
 }
 
+#if DISTRHO_PLUGIN_WANT_DIRECT_ACCESS
 UISpectralAnalyzer::~UISpectralAnalyzer()
 {
     getPluginInstance()->setEditorIsVisible(false);
@@ -465,6 +474,36 @@ PluginSpectralAnalyzer *UISpectralAnalyzer::getPluginInstance()
 {
     return static_cast<PluginSpectralAnalyzer *>(getPluginInstancePointer());
 }
+#else
+UISpectralAnalyzer *UISpectralAnalyzer::currentUI = nullptr;
+
+UISpectralAnalyzer::~UISpectralAnalyzer()
+{
+    currentUI = nullptr;
+}
+
+void UISpectralAnalyzer::receive(uint8_t type, const uint8_t *data, size_t size)
+{
+    const size_t count = size / sizeof(float);
+    if (type == kFrameFrequencies) {
+        fSize = count;
+        fFrequencies.resize(kNumChannels * count);
+        for (uint32_t c = 0; c < kNumChannels; ++c)
+            std::memcpy(&fFrequencies[c * count], data, size);
+    }
+    else if (type == kFrameMagnitudes && count == kNumChannels * fSize) {
+        fMagnitudes.resize(count);
+        std::memcpy(fMagnitudes.data(), data, size);
+        showSpectrum();
+    }
+}
+
+void wclap_dpf::receiveFromPlugin(uint8_t type, const uint8_t *data, size_t size)
+{
+    if (UISpectralAnalyzer *ui = UISpectralAnalyzer::currentUI)
+        ui->receive(type, data, size);
+}
+#endif
 
 // -----------------------------------------------------------------------
 // DSP/Plugin callbacks
@@ -521,9 +560,11 @@ void UISpectralAnalyzer::sampleRateChanged(double newSampleRate)
 */
 void UISpectralAnalyzer::uiIdle()
 {
+#if DISTRHO_PLUGIN_WANT_DIRECT_ACCESS
     getPluginInstance()->setEditorIsVisible(isVisible());
 
     updateSpectrum();
+#endif
 
     // under theme developer mode, recheck periodically for edits
     if (fThemeEditChooser->value()) {
@@ -567,7 +608,7 @@ void UISpectralAnalyzer::uiReshape(uint width, uint height)
     }
 
     for (FloatingWindow *win : floats) {
-        win->setMoveLimits(getAbsolutePos(), getSize());
+        win->setMoveLimits(DGL::Point<int>(0, 0), getSize());
         // TODO(jpc) I'd rather move the window relative to nearest corner
         win->repositionWithinLimits();
     }
@@ -584,15 +625,19 @@ void UISpectralAnalyzer::onNanoDisplay()
 
 bool UISpectralAnalyzer::onMouse(const MouseEvent &ev)
 {
-    if (fMode == kModeScale && ev.press && ev.button == 1) {
+    // the widgets first, they lie above
+    if (UI::onMouse(ev))
+        return true;
+
+    if (fMode == kModeScale && ev.press && ev.button == kMouseButtonLeft) {
         fSelectionRectangle->setVisible(true);
-        fSelectionRectangle->setAbsolutePos(ev.pos);
+        fSelectionRectangle->setAbsolutePos(ev.pos.getX(), ev.pos.getY());
         fSelectionRectangle->setSize(0, 0);
         fSelectionOrigin = ::Point(ev.pos.getX(), ev.pos.getY());
         fScaleRectDragging = true;
         return true;
     }
-    else if (fMode == kModeScale && fScaleRectDragging && !ev.press && ev.button == 1) {
+    else if (fMode == kModeScale && fScaleRectDragging && !ev.press && ev.button == kMouseButtonLeft) {
         fSelectionRectangle->setVisible(false);
         fScaleRectDragging = false;
         int x1 = fSelectionRectangle->getAbsoluteX() - fSpectrumView->getAbsoluteX();
@@ -613,17 +658,17 @@ bool UISpectralAnalyzer::onMouse(const MouseEvent &ev)
         }
         return true;
     }
-    else if (fMode == kModeScale && ev.press && ev.button == 3) {
+    else if (fMode == kModeScale && ev.press && ev.button == kMouseButtonRight) {
         fSpectrumView->setDefaultScales();
         return true;
     }
-    else if (fMode == kModeSelect && ev.press && ev.button == 1) {
+    else if (fMode == kModeSelect && ev.press && ev.button == kMouseButtonLeft) {
         fSelectPositionFixed = !fSelectPositionFixed;
         if (!fSelectPositionFixed)
-            setNewSelectionPositionByMouse(ev.pos);
+            setNewSelectionPositionByMouse(DGL::Point<int>(ev.pos.getX(), ev.pos.getY()));
         return true;
     }
-    else if (fMode == kModeHide && ev.press && ev.button == 1) {
+    else if (fMode == kModeHide && ev.press && ev.button == kMouseButtonLeft) {
         switchMode(kModeNormal);
         return true;
     }
@@ -633,6 +678,10 @@ bool UISpectralAnalyzer::onMouse(const MouseEvent &ev)
 
 bool UISpectralAnalyzer::onMotion(const MotionEvent &ev)
 {
+    // the widgets first, they lie above
+    if (UI::onMotion(ev))
+        return true;
+
     switch (fMode) {
     case kModeScale:
         if (fScaleRectDragging) {
@@ -650,7 +699,7 @@ bool UISpectralAnalyzer::onMotion(const MotionEvent &ev)
         break;
     case kModeSelect:
         if (!fSelectPositionFixed)
-            setNewSelectionPositionByMouse(ev.pos);
+            setNewSelectionPositionByMouse(DGL::Point<int>(ev.pos.getX(), ev.pos.getY()));
         break;
     }
 
@@ -758,6 +807,7 @@ void UISpectralAnalyzer::setNewSelectionPositionByMouse(DGL::Point<int> pos)
     updateSelectModeDisplays();
 }
 
+#if DISTRHO_PLUGIN_WANT_DIRECT_ACCESS
 void UISpectralAnalyzer::updateSpectrum()
 {
     PluginSpectralAnalyzer *plugin = getPluginInstance();
@@ -769,6 +819,12 @@ void UISpectralAnalyzer::updateSpectrum()
     fSize = plugin->fSendSize;
     lock.unlock();
 
+    showSpectrum();
+}
+#endif
+
+void UISpectralAnalyzer::showSpectrum()
+{
     fSpectrumView->setData(fFrequencies.data(), fMagnitudes.data(), fSize, kNumChannels);
 
     if (fMode == kModeSelect)

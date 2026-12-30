@@ -6,9 +6,9 @@
 #include <memory>
 class ColorPalette;
 
-class MainToolBar : public NanoWidget {
+class MainToolBar : public NanoSubWidget {
 public:
-    MainToolBar(Widget *group, ColorPalette &palette);
+    MainToolBar(NanoTopLevelWidget *group, ColorPalette &palette);
     void addButton(int id, const char *label, const char *icon);
     void setSelected(int id, bool sel);
     float getIdealWidth() const;

@@ -2,8 +2,8 @@
 #include "Window.hpp"
 #include "plugin/ColorPalette.h"
 
-TextLabel::TextLabel(Widget *group, const ColorPalette &palette)
-    : NanoWidget(group),
+TextLabel::TextLabel(NanoSubWidget *group, const ColorPalette &palette)
+    : NanoSubWidget(group),
       fPalette(palette)
 {
 }

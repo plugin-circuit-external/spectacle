@@ -4,8 +4,8 @@
 #include "plugin/ColorPalette.h"
 #include "Window.hpp"
 
-ResizeHandle::ResizeHandle(Widget *group, const ColorPalette &palette)
-    : NanoWidget(group),
+ResizeHandle::ResizeHandle(NanoTopLevelWidget *group, const ColorPalette &palette)
+    : NanoSubWidget(group),
       fPalette(palette)
 {
 }
@@ -13,9 +13,9 @@ ResizeHandle::ResizeHandle(Widget *group, const ColorPalette &palette)
 bool ResizeHandle::onMouse(const MouseEvent &event)
 {
     DGL::Size<uint> wsize = getSize();
-    DGL::Point<int> mpos = event.pos;
+    DGL::Point<int> mpos(event.pos.getX(), event.pos.getY());
 
-    if (!fIsDragging && event.press && event.button == 1) {
+    if (!fIsDragging && event.press && event.button == kMouseButtonLeft) {
         bool insideX = mpos.getX() >= 0 && (unsigned)mpos.getX() < wsize.getWidth();
         bool insideY = mpos.getY() >= 0 && (unsigned)mpos.getY() < wsize.getHeight();
 
@@ -26,7 +26,7 @@ bool ResizeHandle::onMouse(const MouseEvent &event)
 
         return true;
     }
-    else if (fIsDragging && !event.press && event.button == 1) {
+    else if (fIsDragging && !event.press && event.button == kMouseButtonLeft) {
         fIsDragging = false;
         return true;
     }
@@ -39,7 +39,7 @@ bool ResizeHandle::onMotion(const MotionEvent &event)
     if (!fIsDragging)
         return false;
 
-    DGL::Point<int> mpos = event.pos;
+    DGL::Point<int> mpos(event.pos.getX(), event.pos.getY());
 
     // same as how wolf-common does it
     DGL::Point<int> size((int)getWidth(), (int)getHeight());

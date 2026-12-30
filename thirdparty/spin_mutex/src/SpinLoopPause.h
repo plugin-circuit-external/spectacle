@@ -32,6 +32,8 @@ static inline void spin_loop_pause() noexcept {
     asm volatile ("nop" ::: "memory");
 #endif
 }
+#elif defined(__wasm__)
+inline void spin_loop_pause() noexcept {}
 #else
 #error "Unknown CPU architecture."
 #endif

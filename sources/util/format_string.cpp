@@ -1,4 +1,5 @@
 #include "format_string.h"
+#include <cstdlib>
 #include <new>
 #include <memory>
 #include <cstdio>

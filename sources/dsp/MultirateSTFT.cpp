@@ -17,7 +17,7 @@ void MultirateSTFT<Rates>::configure(const Configuration &config)
     Configuration rateConfig[Rates];
     for (uint32_t r = 0; r < Rates; ++r) {
         rateConfig[r] = config;
-        rateConfig[r].stepSize = config.stepSize / (1u << r);
+        rateConfig[r].stepSize = std::max(1u, config.stepSize / (1u << r));
         rateConfig[r].sampleRate = config.sampleRate / (1u << r);
         fStft[r].configure(rateConfig[r]);
 

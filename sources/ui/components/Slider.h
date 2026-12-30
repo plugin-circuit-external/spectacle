@@ -4,9 +4,9 @@
 #include <functional>
 class ColorPalette;
 
-class Slider : public NanoWidget {
+class Slider : public NanoSubWidget {
 public:
-    Slider(Widget *group, const ColorPalette &palette);
+    Slider(NanoSubWidget *group, const ColorPalette &palette);
 
     double value() const noexcept { return fValue; }
     void setValue(double value);

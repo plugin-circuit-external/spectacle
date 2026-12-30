@@ -30,9 +30,12 @@
 #define DISTRHO_PLUGIN_BRAND "JPC"
 #define DISTRHO_PLUGIN_NAME "Spectacle"
 #define DISTRHO_PLUGIN_URI "https://jpcima.sdf1.org/plugins/spectacle"
+#define DISTRHO_PLUGIN_CLAP_ID "org.sdf1.jpcima.spectacle"
 
 #define DISTRHO_PLUGIN_HAS_UI 1
 #define DISTRHO_UI_USER_RESIZABLE 1
+#define DISTRHO_UI_DEFAULT_WIDTH 1000
+#define DISTRHO_UI_DEFAULT_HEIGHT 350
 #define DISTRHO_UI_USE_NANOVG 1
 
 #define DISTRHO_PLUGIN_IS_RT_SAFE 1
@@ -43,8 +46,14 @@
 #define DISTRHO_PLUGIN_WANT_MIDI_INPUT 0
 #define DISTRHO_PLUGIN_WANT_MIDI_OUTPUT 0
 
+#ifdef __wasm__
+// The editor is a page of its own and shares no memory with the plugin, see wclap/
+#define DISTRHO_PLUGIN_WANT_DIRECT_ACCESS 0
+#else
 #define DISTRHO_PLUGIN_WANT_DIRECT_ACCESS 1
+#endif
 
 #define DISTRHO_PLUGIN_LV2_CATEGORY "lv2:AnalyserPlugin"
+#define DISTRHO_PLUGIN_CLAP_FEATURES "audio-effect", "analyzer", "stereo"
 
 #endif  // DISTRHO_PLUGIN_INFO_H
