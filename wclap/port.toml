@@ -97,7 +97,7 @@ notice = ["thirdparty/simpleini/LICENSE.txt", "thirdparty/simpleini/ConvertUTF.c
 
 [[component]]
 name = "Faust libraries (in ARFollower.h, the generated envelope follower)"
-license = "MIT-STK AND LGPL-2.1-or-later WITH LGPL-3.0-linking-exception" # STK-4.3; the exception allows any licence for compiled code
+license = "MIT-STK AND LGPL-2.1-or-later WITH AdditionRef-Faust-exception" # STK-4.3; the exception allows any licence for compiled code
 url = "https://github.com/grame-cncm/faustlibraries"
 copyright = ["Jonatan Liljedahl", "Copyright (C) 2003-2017 by Julius O. Smith III", "Copyright (C) 2003-2016 GRAME, Centre National de Creation Musicale"]
 notice = ["wclap/faustlibraries-LICENSE.txt"]
