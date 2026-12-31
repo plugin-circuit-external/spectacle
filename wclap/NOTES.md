@@ -15,14 +15,15 @@ values at the cursor and the nearest peak, zooming and its reset, hiding the bar
 editor open, and after reopening. Changing settings with the audio stopped by the host.
 
 The analysis was compared with the original's, both built natively, in 216 combinations of algorithm, resolution and step: 209 are within
-0.05 dB above -100 dB. The other seven are those that the original gets wrong, see `MultirateSTFT.cpp` below.
+0.05 dB above -70 dB. Between -70 and -100 dB a few bins differ by up to 1.5 dB. The other seven combinations are those that the original gets
+wrong, see `MultirateSTFT.cpp` below.
 
 ## What doesn't
 
 - **Themes**: only the default one. The original reads others from files on the disk, a web page has none there.
 - At 200 % scaling the page draws at 100 % and is enlarged, so its text is a little soft.
-
-As in the original: high resolutions with small steps need much computing time.
+- **Load**: a resolution of 16384 with a step of 64 and `STFT x5` to `x8` needs 108 to 156 % of real time (V8, 48 kHz), so the sound breaks up. High
+  resolutions with small steps need much computing time in the original, too.
 
 Not tested: the page in a native host, touch.
 

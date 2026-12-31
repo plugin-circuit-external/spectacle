@@ -77,9 +77,27 @@ copyright = ["Copyright (c) 2018, Roland Rabien", "Devin Lane"]
 paths = ["thirdparty/spline"]
 notice = ["thirdparty/spline/LICENSE", "thirdparty/spline/spline/spline.cpp:1-10"]
 
+# The files name authors that the licence files leave out
+[[component]]
+name = "blink"
+license = "BSD-2-Clause"
+url = "https://www.chromium.org/blink/"
+copyright = ["Copyright (C) 2008, 2009 Apple Inc.", "Copyright (C) 2011, Google Inc."]
+paths = ["thirdparty/blink"]
+notice = ["thirdparty/blink/COPYING", "thirdparty/blink/blink/DenormalDisabler.h"]
+
+[[component]]
+name = "simpleini"
+license = "MIT AND BSL-1.0"
+url = "https://github.com/brofield/simpleini"
+copyright = ["Copyright (c) 2006-2013 Brodie Thiesfield", "Copyright (c) 2018, Jean Pierre Cimalando", "Copyright (c) 2009-2011 Artyom Beilis (Tonkikh)"]
+note = "with a part of Boost.Locale"
+paths = ["thirdparty/simpleini"]
+notice = ["thirdparty/simpleini/LICENSE.txt", "thirdparty/simpleini/ConvertUTF.cpp", "thirdparty/simpleini/BoostUTF.hpp", "kit:licenses/BSL-1.0.txt"]
+
 [[component]]
 name = "Faust libraries (in ARFollower.h, the generated envelope follower)"
-license = "LGPL-2.1-or-later WITH LGPL-3.0-linking-exception" # the exception allows any licence for compiled code
+license = "MIT-STK AND LGPL-2.1-or-later WITH LGPL-3.0-linking-exception" # STK-4.3; the exception allows any licence for compiled code
 url = "https://github.com/grame-cncm/faustlibraries"
-copyright = ["Copyright (C) 2003-2017 by GRAME, Centre National de Creation Musicale"]
+copyright = ["Jonatan Liljedahl", "Copyright (C) 2003-2017 by Julius O. Smith III", "Copyright (C) 2003-2016 GRAME, Centre National de Creation Musicale"]
 notice = ["wclap/faustlibraries-LICENSE.txt"]
